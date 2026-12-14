@@ -1,7 +1,10 @@
-import { ArrowRight, ShieldCheck, Sparkles } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowRight, ChevronRight, CircleHelp, ShieldCheck, Sparkles, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '../components/ui';
 import { Footer, PublicHeader } from '../components/layout';
+import { track } from '../lib/analytics';
+import '../styles/public-assistant.css';
 
 const heroPremium = 'https://www.purissima.com/assets/images/quarta-imagem-carroseul.png';
 const kitPremium = 'https://www.purissima.com/assets/images/kit-premium-modal.png';
@@ -13,6 +16,9 @@ const journeyMosaic = 'https://www.purissima.com/assets/images/how-custom-first-
 const Public = ({ children }: { children: React.ReactNode }) => <><PublicHeader />{children}<Footer /></>;
 
 export function PremiumHome() {
+  const [helpOpen,setHelpOpen]=useState(false);
+  const [answer,setAnswer]=useState<string | null>(null);
+  const ask=(topic:string,copy:string)=>{setAnswer(copy);track('help_requested',{component:'home_assistant',cta_action:topic});};
   return <Public><main className="premium-home">
     <section className="premium-hero">
       <img className="premium-hero__image" src={heroPremium} alt="Linha Puríssima Premium com embalagem, frasco e ingredientes botânicos" />
@@ -20,7 +26,7 @@ export function PremiumHome() {
         <p className="premium-kicker">Saúde personalizada</p>
         <h1>Cuidado que começa <em>com você.</em></h1>
         <p>Uma experiência clara e próxima para acompanhar o que faz sentido para a sua rotina.</p>
-        <div className="premium-hero__actions"><Button to="/onboarding">Começar minha jornada <ArrowRight size={16} /></Button><Link to="/como-funciona">Como funciona <ArrowRight size={15} /></Link></div>
+        <div className="premium-hero__actions"><Button to="/personalizar">Descobrir minha fórmula <ArrowRight size={16} /></Button><Link to="/como-funciona">Como funciona <ArrowRight size={15} /></Link></div>
         <small>Ambiente demonstrativo. Informações e acompanhamento digital não substituem avaliação, diagnóstico ou prescrição por profissionais habilitados.</small>
       </div>
     </section>
@@ -52,8 +58,8 @@ export function PremiumHome() {
     </section>
 
     <section className="premium-ritual">
-      <div><p className="premium-kicker">A experiência Puríssima</p><h2>Pequenos rituais. Mais presença no seu dia.</h2><p>Uma jornada pensada para ser mais clara, mais próxima e mais sua.</p><Button to="/onboarding" variant="dark">Começar minha jornada <ArrowRight size={16} /></Button></div>
+      <div><p className="premium-kicker">A experiência Puríssima</p><h2>Pequenos rituais. Mais presença no seu dia.</h2><p>Uma jornada pensada para ser mais clara, mais próxima e mais sua.</p><Button to="/personalizar" variant="dark">Descobrir minha fórmula <ArrowRight size={16} /></Button></div>
       <figure><img src={unboxingPremium} alt="Kit Puríssima em embalagem de apresentação" /><figcaption>Uma experiência pensada nos detalhes.</figcaption></figure>
     </section>
-  </main></Public>;
+  </main>{<><button className="public-help-trigger" onClick={()=>{setHelpOpen(true);track('help_requested',{component:'home_assistant',cta_action:'open'});}}><CircleHelp/>Precisa de ajuda?</button>{helpOpen&&<div className="public-help-backdrop" role="dialog" aria-modal="true" aria-label="Assistente Puríssima"><section className="public-help-panel"><button className="public-help-close" onClick={()=>setHelpOpen(false)} aria-label="Fechar ajuda"><X/></button><p className="public-help-eyebrow">Assistente Puríssima · simulação</p><h2>Como posso orientar você por aqui?</h2><p>Escolha um assunto para entender a experiência antes de começar.</p><div className="public-help-options"><button onClick={()=>ask('how_it_works','A Puríssima organiza uma jornada de personalização, ciclos e acompanhamento. Quando uma avaliação profissional for necessária, isso é apresentado com clareza.')}><span>Como funciona a Puríssima?</span><ChevronRight/></button><button onClick={()=>ask('plans','Os planos ajudam a organizar experiências de acompanhamento. As condições e a elegibilidade são apresentadas antes de uma confirmação real.')}><span>Quero entender os planos</span><ChevronRight/></button><button onClick={()=>ask('existing_customer','Se você já é cliente, a área Puríssima reúne pedidos, assinatura, fórmulas e suporte em um ambiente demonstrativo.')}><span>Já sou cliente</span><ChevronRight/></button></div>{answer&&<div className="public-help-answer"><strong>Resposta demonstrativa</strong>{answer}<Link className="public-help-action" to="/personalizar" onClick={()=>setHelpOpen(false)}>Começar minha personalização <ArrowRight size={15}/></Link></div>}<small>Este assistente demonstrativo não realiza diagnóstico, prescrição ou recomendação clínica.</small></section></div>}</>}</Public>;
 }
